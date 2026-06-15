@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Từ Vựng THTH Trung Cấp 4 - Bài 2</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f2f8f4; 
+            color: #333; 
+            margin: 0; 
+            padding: 20px; 
+            font-size: 16px; 
+        }
+        .container { max-width: 95%; margin: 0 auto; } 
+        h1 { text-align: center; color: #2e7d32; font-size: 1.8em; margin-bottom: 20px; line-height: 1.4;}
+        
+        /* Bảng điểm ghim trên cùng */
+        .score-banner {
+            position: sticky;
+            top: 10px;
+            background: #e67e22; 
+            color: #fff;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            z-index: 100;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        #retry-btn {
+            background: #c0392b;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none; 
+            transition: 0.3s;
+        }
+        #retry-btn:hover { background: #e74c3c; }
+
+        /* Khung Danh Mục Chủ Đề */
+        .category-title {
+            font-size: 1.4em;
+            color: #27ae60;
+            border-bottom: 2px solid #27ae60;
+            padding-bottom: 5px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        /* --- KHUNG CÂU HỎI --- */
+        .question-card { 
+            background: #fff; 
+            border-radius: 12px; 
+            padding: 15px; 
+            margin-bottom: 15px; 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08); 
+            border-top: 5px solid #2ecc71; 
+        }
+        .q-header { 
+            font-size: 1.1em; 
+            color: #7f8c8d; 
+            font-weight: bold; 
+            margin-bottom: 10px; 
+        }
+        .badge {
+            background: #d4efdf;
+            color: #1e8449;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+        .q-word { 
+            font-size: 2.5em; 
+            font-weight: bold; 
+            color: #2e7d32; 
+            margin-bottom: 15px; 
+            text-align: center; 
+        }
+        
+        /* Lưới đáp án */
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 600px) { .options { grid-template-columns: 1fr; } }
+        
+        .opt-btn { 
+            padding: 15px; font-size: 1.1em; border: 2px solid #a9dfbf; 
+            border-radius: 8px; background: #fff; cursor: pointer; 
+            transition: 0.2s; text-align: center; font-weight: bold; color: #34495e;
+        }
+        .opt-btn:hover:not(:disabled) { border-color: #27ae60; background: #e8f8f5; }
+        .opt-btn:disabled { cursor: default; }
+        .opt-btn.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+        .opt-btn.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+        
+        /* --- KHUNG GIẢI THÍCH CHI TIẾT --- */
+        .explanation { 
+            margin-top: 15px; 
+            padding: 15px; 
+            border-radius: 8px; 
+            background: #fdfefe; 
+            border-left: 5px solid #e67e22; 
+            line-height: 1.6;
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.02);
+        }
+
+        .correct-ans { 
+            color: #d35400; 
+            font-size: 1.3em; 
+            display: block; 
+            font-weight: bold;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Trắc nghiệm Từ vựng: 집안일 <br> Tiếng Hàn Tổng Hợp Trung Cấp 4 - Bài 2</h1>
+    
+    <div class="score-banner">
+        <span id="score-text">Điểm: 0 / 0 (Đã làm: 0/98)</span>
+        <button id="retry-btn" onclick="retryWrongQuestions()">🔄 Làm lại câu sai</button>
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+// Dữ liệu đúng 98 từ theo sát danh sách của bạn
+const data = [
+    [1,"가사","công việc nhà","Gia đình"],
+    [2,"전업주부","người nội trợ","Gia đình"],
+    [3,"가사 노동","làm việc nhà","Gia đình"],
+    [4,"가사 도우미","người giúp việc nhà","Gia đình"],
+    [5,"집안일을 하다","làm việc nhà","Gia đình"],
+    [6,"살림을 하다","làm nội trợ","Gia đình"],
+    [7,"가사를 전담하다","chuyên đảm trách công việc nhà","Gia đình"],
+    [8,"가사를 분담하다","phân công công việc nhà","Gia đình"],
+    [9,"빨랫비누/세제","xà phòng giặt/chất giặt tẩy","Giặt giũ"],
+    [10,"다리미","bàn là","Giặt giũ"],
+    [11,"손빨래","giặt tay","Giặt giũ"],
+    [12,"애벌빨래","giặt thô","Giặt giũ"],
+    [13,"빨래를 하다","giặt giũ","Giặt giũ"],
+    [14,"세탁기를 돌리다","mở máy giặt lên","Giặt giũ"],
+    [15,"삶다","luộc","Giặt giũ"],
+    [16,"널다","phơi (quần áo)","Giặt giũ"],
+    [17,"개다","gấp (quần áo)","Giặt giũ"],
+    [18,"다리다","là, ủi (quần áo)","Giặt giũ"],
+    [19,"얼룩을 지우다","tẩy vết bẩn","Giặt giũ"],
+    [20,"드라이클리닝을 맡기다","ký gửi quần áo cho tiệm giặt là","Giặt giũ"],
+    [21,"대청소","tổng vệ sinh","Dọn dẹp"],
+    [22,"빗자루","cái chổi","Dọn dẹp"],
+    [23,"먼지떨이","cây phất trần","Dọn dẹp"],
+    [24,"걸레","cái giẻ","Dọn dẹp"],
+    [25,"분리 수거","phân loại rác thải","Dọn dẹp"],
+    [26,"쓸다","quét","Dọn dẹp"],
+    [27,"닦다","lau rửa, đánh bóng","Dọn dẹp"],
+    [28,"털다","giũ","Dọn dẹp"],
+    [29,"치우다","cất, thu dọn","Dọn dẹp"],
+    [30,"정리하다","chỉnh đốn, sắp xếp","Dọn dẹp"],
+    [31,"청소기를 돌리다","hút bụi (bằng máy)","Dọn dẹp"],
+    [32,"걸레질을 하다","lau chùi","Dọn dẹp"],
+    [33,"굳히다","tôi luyện, làm cho cứng rắn","Từ vựng chung"],
+    [34,"기름기","chất béo","Từ vựng chung"],
+    [35,"늘어나다","tăng lên, kéo dài, mở rộng","Từ vựng chung"],
+    [36,"다듬다","gọt giũa, cắt tỉa, trang hoàng","Từ vựng chung"],
+    [37,"돌보다","trông nom, trông coi","Từ vựng chung"],
+    [38,"때","khi, lúc","Từ vựng chung"],
+    [39,"맞벌이 부부","hai vợ chồng cùng kiếm tiền","Gia đình"],
+    [40,"문지르다","cọ rửa","Dọn dẹp"],
+    [41,"미루다","hoãn lại, để lại, dồn lại","Từ vựng chung"],
+    [42,"미지근하다","lãnh đạm, nhạt nhẽo","Từ vựng chung"],
+    [43,"미혼","chưa kết hôn","Gia đình"],
+    [44,"바람직하다","đáng khát khao, đáng làm","Từ vựng chung"],
+    [45,"반하다","ngược lại, rơi vào bẫy tình","Từ vựng chung"],
+    [46,"방지","ngăn chặn, ngăn ngừa","Từ vựng chung"],
+    [47,"방해","cản trở, ngăn cản","Từ vựng chung"],
+    [48,"보도","đưa tin (thời sự)","Từ vựng chung"],
+    [49,"불리다","được gọi là","Từ vựng chung"],
+    [50,"브라운관","đèn hình","Từ vựng chung"],
+    [51,"뿌리다","tưới, rải, rắc","Từ vựng chung"],
+    [52,"상상","sự tưởng tượng","Từ vựng chung"],
+    [53,"상 차리기","việc bày bàn ăn","Gia đình"],
+    [54,"성분","thành phần","Từ vựng chung"],
+    [55,"성장하다","trưởng thành","Từ vựng chung"],
+    [56,"소독제","chất tiệt trùng","Dọn dẹp"],
+    [57,"소중하다","quan trọng","Từ vựng chung"],
+    [58,"소질","tố chất","Từ vựng chung"],
+    [59,"수세미","miếng rửa bát","Dọn dẹp"],
+    [60,"수입","thu nhập, nhập khẩu","Từ vựng chung"],
+    [61,"식초","dấm","Từ vựng chung"],
+    [62,"액체","chất lỏng","Từ vựng chung"],
+    [63,"어지럽다","hoa mắt, chóng mặt, hỗn loạn","Từ vựng chung"],
+    [64,"엉망이다","hoang tàn, lộn xộn","Từ vựng chung"],
+    [65,"엉키다","rối tung, rối rắm","Từ vựng chung"],
+    [66,"여유롭다","dư thừa, rỗi rãi","Từ vựng chung"],
+    [67,"여전히","vẫn, như trước","Từ vựng chung"],
+    [68,"완벽하다","hoàn hảo","Từ vựng chung"],
+    [69,"육아","nuôi dạy con nhỏ","Gia đình"],
+    [70,"응용하다","ứng dụng","Từ vựng chung"],
+    [71,"인식","nhận thức","Từ vựng chung"],
+    [72,"적절히","phù hợp, thích hợp","Từ vựng chung"],
+    [73,"전문화","chuyên môn hóa","Từ vựng chung"],
+    [74,"정전기","tĩnh điện, tia lửa điện (do ma sát)","Từ vựng chung"],
+    [75,"지저분하다","hỗn độn, bẩn thỉu","Dọn dẹp"],
+    [76,"참여하다","tham dự","Từ vựng chung"],
+    [77,"책임","trách nhiệm","Từ vựng chung"],
+    [78,"챙기다","thu vén, chỉnh đốn, sắp xếp","Từ vựng chung"],
+    [79,"취향","thị hiếu, sở thích","Từ vựng chung"],
+    [80,"털다","giũ sạch, phủi bụi","Dọn dẹp"],
+    [81,"틈","khoảng trống, vết rạn nứt, cơ hội","Từ vựng chung"],
+    [82,"헹구다","xả (quần áo)","Giặt giũ"],
+    [83,"현대","hiện đại","Từ vựng chung"],
+    [84,"효율적","tính năng suất, hiệu suất","Từ vựng chung"],
+    [85,"햇볕","ánh nắng, tia nắng","Từ vựng chung"],
+    [86,"첫눈","cái nhìn đầu tiên","Từ vựng chung"],
+    [87,"헝겊","miếng vải, miếng giẻ","Dọn dẹp"],
+    [88,"상하다","hư hại, hỏng","Từ vựng chung"],
+    [89,"재활용","tái sử dụng","Dọn dẹp"],
+    [90,"먹물","mực nước, mực tàu","Từ vựng chung"],
+    [91,"화초","hoa cỏ, cây hoa","Từ vựng chung"],
+    [92,"당연히","một cách đương nhiên","Từ vựng chung"],
+    [93,"이루어지다","tạo nên, đạt được, có kết quả","Từ vựng chung"],
+    [94,"일반적으로","nói chung, theo thông thường","Từ vựng chung"],
+    [95,"구성원","thành viên cấu thành","Gia đình"],
+    [96,"차이가 있다","có sự khác nhau","Từ vựng chung"],
+    [97,"반대로","trái nghĩa, ngược lại","Từ vựng chung"],
+    [98,"여전히","trước đây, như trước đây","Từ vựng chung"]
+];
+
+const rawVocabList = data.map(item => ({ id: item[0], kr: item[1], vn: item[2], cat: item[3] }));
+
+// Tạo bộ câu hỏi với distractors (đáp án gây nhiễu)
+let allQuestions = [];
+rawVocabList.forEach((item) => {
+    // Loại trừ đáp án trùng khớp nghĩa VN để không bị trùng nút
+    let pool = rawVocabList.filter(x => x.vn !== item.vn);
+    pool.sort(() => 0.5 - Math.random());
+    
+    // Lấy 3 đáp án sai ngẫu nhiên
+    let distractors = [pool[0].vn, pool[1].vn, pool[2].vn];
+    let options = [...distractors, item.vn];
+    options.sort(() => 0.5 - Math.random()); // Xáo trộn đáp án
+    
+    allQuestions.push({
+        id: item.id,
+        kr: item.kr,
+        cat: item.cat,
+        options: options,
+        correctIndex: options.indexOf(item.vn),
+        answerText: item.vn
+    });
+});
+
+let score = 0;
+let answeredCount = 0;
+let totalQ = 98;
+let wrongQuestionIds = []; 
+const container = document.getElementById('quiz-container');
+
+// Hàm render giao diện 
+function renderQuiz(questionsToRender) {
+    container.innerHTML = '';
+    let currentCategory = '';
+
+    // Nhóm theo chủ đề
+    let sortedQuestions = [...questionsToRender].sort((a, b) => a.cat.localeCompare(b.cat));
+
+    sortedQuestions.forEach((q) => {
+        if (q.cat !== currentCategory) {
+            currentCategory = q.cat;
+            container.innerHTML += `<div class="category-title">📚 Chủ đề: ${currentCategory}</div>`;
+        }
+
+        let html = `
+        <div class="question-card" id="q-card-${q.id}">
+            <div class="q-header">CÂU SỐ ${q.id} <span class="badge">${q.cat}</span></div>
+            <div class="q-word">${q.kr}</div>
+            <div class="options" id="opts-${q.id}">
+                ${q.options.map((opt, oIndex) => `
+                    <button class="opt-btn" onclick="checkAns(${q.id}, ${oIndex}, this)">${opt}</button>
+                `).join('')}
+            </div>
+            
+            <div class="explanation" id="exp-${q.id}">
+                <strong class="correct-ans">✅ Đáp án đúng: ${q.answerText}</strong>
+            </div>
+        </div>
+        `;
+        container.innerHTML += html;
+    });
+}
+
+function checkAns(questionId, selectedIndex, btnElement) {
+    const q = allQuestions.find(item => item.id === questionId);
+    const optionsDiv = document.getElementById(`opts-${questionId}`);
+    const buttons = optionsDiv.querySelectorAll('.opt-btn');
+    
+    buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correctIndex) {
+            btn.classList.add('correct');
+        } else if (idx === selectedIndex) {
+            btn.classList.add('wrong');
+        }
+    });
+    
+    answeredCount++;
+    if (selectedIndex === q.correctIndex) {
+        score++;
+    } else {
+        if (!wrongQuestionIds.includes(questionId)) {
+            wrongQuestionIds.push(questionId);
+        }
+    }
+    
+    document.getElementById('score-text').innerText = `Điểm: ${score} / ${answeredCount} (Tổng: ${totalQ})`;
+    document.getElementById(`exp-${questionId}`).style.display = 'block';
+
+    if (wrongQuestionIds.length > 0) {
+        document.getElementById('retry-btn').style.display = 'inline-block';
+    }
+}
+
+function retryWrongQuestions() {
+    if (wrongQuestionIds.length === 0) return;
+
+    let retryList = allQuestions.filter(q => wrongQuestionIds.includes(q.id));
+    renderQuiz(retryList);
+    
+    score = 0;
+    answeredCount = 0;
+    totalQ = retryList.length;
+    wrongQuestionIds = [];
+    document.getElementById('score-text').innerText = `Điểm: 0 / 0 (Đang làm lại ${totalQ} câu sai)`;
+    document.getElementById('retry-btn').style.display = 'none';
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+window.onload = () => {
+    renderQuiz(allQuestions);
+};
+</script>
+
+</body>
+</html>
